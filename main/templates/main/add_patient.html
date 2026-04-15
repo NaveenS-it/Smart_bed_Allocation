@@ -1,0 +1,196 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Register Patient | HMS Premium{% endblock %}
+{% block page_title %}Register New Patient{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <!-- Form Header Card -->
+        <div class="card mb-4 border-0 bg-primary text-white shadow-lg overflow-hidden" style="border-radius: 20px;">
+            <div class="card-body p-4 p-md-5" style="background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);">
+                <div class="d-flex align-items-center gap-4">
+                    <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                        <i class="fas fa-user-plus fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1">Patient Registration</h3>
+                        <p class="mb-0 opacity-75">Fill in all the required details to register a new patient in the hospital records.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" id="addPatientForm" class="pb-5">
+            {% csrf_token %}
+            
+            <div class="row g-4">
+                <!-- Personal & Contact Details -->
+                <div class="col-lg-7">
+                    <div class="card h-100">
+                        <div class="card-title border-bottom pb-3 mb-4">
+                            <span><i class="fas fa-id-card me-2 text-primary"></i> Personal Information</span>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" id="name" name="name" class="form-control" required placeholder="Johnathan Doe">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Age *</label>
+                                <input type="number" id="age" name="age" class="form-control" required min="0" max="150" placeholder="25">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-phone small"></i></span>
+                                    <input type="tel" id="phone" name="phone" class="form-control" required placeholder="(555) 000-0000">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" id="email" name="email" class="form-control" placeholder="john@example.com">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" id="date_of_birth" name="date_of_birth" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Gender</label>
+                                <select class="form-select" name="gender">
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label">Full Residential Address *</label>
+                                <textarea id="address" name="address" class="form-control" required rows="3" placeholder="Enter street name, house number, city and state..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assignment & Clinical Details -->
+                <div class="col-lg-5">
+                    <div class="card h-100">
+                        <div class="card-title border-bottom pb-3 mb-4">
+                            <span><i class="fas fa-hospital-user me-2 text-primary"></i> Clinical Intake</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Medical Status *</label>
+                            <select id="status" name="status" class="form-select bg-light border-0 py-2 fw-semibold" required>
+                                <option value="" selected disabled>Select Admission Status</option>
+                                {% for value, display in status_choices %}
+                                <option value="{{ value }}">{{ display }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Bed Assignment *</label>
+                            <select id="bed" name="bed" class="form-select bg-light border-0 py-2" required>
+                                <option value="" selected disabled>Select Available Bed</option>
+                                {% for bed in available_beds %}
+                                <option value="{{ bed.id }}">{{ bed.bed_number }} ({{ bed.ward }})</option>
+                                {% empty %}
+                                <option value="" disabled>No beds available</option>
+                                {% endfor %}
+                            </select>
+                            {% if not available_beds %}
+                            <div class="text-danger x-small mt-1"><i class="fas fa-warning me-1"></i> Ward capacity full</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Attending Doctor</label>
+                            <select id="doctor" name="doctor" class="form-select bg-light border-0 py-2">
+                                <option value="" selected>Assign Specialist (Optional)</option>
+                                {% for doctor in doctors %}
+                                <option value="{{ doctor.id }}">{{ doctor.name }} ({{ doctor.specialization }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-0">
+                            <label class="form-label d-block mb-3">Clinical Symptoms</label>
+                            <div class="bg-light p-3 rounded-3" style="max-height: 200px; overflow-y: auto;">
+                                {% for value, display in symptom_choices %}
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" class="form-check-input" id="symptom_{{ forloop.counter }}" name="symptoms" value="{{ value }}">
+                                    <label class="form-check-label small" for="symptom_{{ forloop.counter }}">{{ display }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Info Sections -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-title border-bottom pb-3 mb-4">
+                            <span><i class="fas fa-phone-volume me-2 text-primary"></i> Emergency Contact</span>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Name</label>
+                                <input type="text" name="relative_name" class="form-control" placeholder="Relative's name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Relation</label>
+                                <input type="text" name="relation" class="form-control" placeholder="e.g. Spouse, Parent">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Contact Phone</label>
+                                <input type="tel" name="relative_contact" class="form-control" placeholder="Emergency number">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-title border-bottom pb-3 mb-4">
+                            <span><i class="fas fa-notes-medical me-2 text-primary"></i> Additional History</span>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label">Prior Medical Conditions</label>
+                            <textarea name="prior_ailments" class="form-control" rows="4" placeholder="Mention any chronic diseases, allergies, or past surgeries..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Save Bar -->
+            <div class="mt-5 p-4 bg-white rounded-pill shadow-lg d-flex justify-content-between align-items-center">
+                <div class="text-muted small ps-3">
+                    <i class="fas fa-circle-info me-1"></i> Ensure all mandatory fields marked with * are filled.
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'patient_list' %}" class="btn btn-soft px-4 rounded-pill">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill fw-bold">
+                        <i class="fas fa-cloud-upload-alt me-2"></i> Confirm Registration
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('addPatientForm').addEventListener('submit', function(e) {
+        const name = document.getElementById('name').value.trim();
+        if (!name) {
+            e.preventDefault();
+            alert('Please enter patient name');
+        }
+    });
+</script>
+{% endblock %}

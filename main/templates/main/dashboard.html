@@ -1,0 +1,257 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | HMS Premium{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- Quick Stats -->
+<div class="dashboard-grid">
+    <!-- Critical Patients -->
+    <div class="card stat-card" style="border-top: 4px solid var(--danger);">
+        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">
+            <i class="fas fa-heart-pulse"></i>
+        </div>
+        <div class="stat-value text-danger">{{ critical_count }}</div>
+        <div class="stat-label">Critical Patients</div>
+        <div class="stat-trend trend-up">
+            <i class="fas fa-arrow-up"></i> 
+            <span>High priority</span>
+        </div>
+    </div>
+
+    <!-- Recovering -->
+    <div class="card stat-card" style="border-top: 4px solid var(--warning);">
+        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+            <i class="fas fa-notes-medical"></i>
+        </div>
+        <div class="stat-value text-warning">{{ recovering_count }}</div>
+        <div class="stat-label">Recovering</div>
+        <div class="stat-trend">
+            <span>Progressing well</span>
+        </div>
+    </div>
+
+    <!-- Stable -->
+    <div class="card stat-card" style="border-top: 4px solid var(--info);">
+        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: var(--info);">
+            <i class="fas fa-stethoscope"></i>
+        </div>
+        <div class="stat-value text-info">{{ stable_count }}</div>
+        <div class="stat-label">Stable Status</div>
+        <div class="stat-trend">
+            <span>Normal range</span>
+        </div>
+    </div>
+
+    <!-- Recovered -->
+    <div class="card stat-card" style="border-top: 4px solid var(--success);">
+        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-value text-success">{{ recovered_count }}</div>
+        <div class="stat-label">Total Recovered</div>
+        <div class="stat-trend trend-up">
+            <i class="fas fa-chart-line"></i>
+            <span>Positive trend</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Bed Availability Chart/Card -->
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-bed me-2 text-primary"></i> Bed Availability Overview</span>
+                <span class="badge badge-info">{{ occupancy_rate }}% Occupied</span>
+            </div>
+            
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <div style="position: relative; display: inline-block;">
+                        <svg width="120" height="120" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="#f1f5f9" stroke-width="12"></circle>
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="var(--primary)" stroke-width="12" 
+                                    stroke-dasharray="339.29" stroke-dashoffset="{{ 339.29|add:occupancy_rate|add:"-339.29" }}" 
+                                    style="transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s ease;"></circle>
+                        </svg>
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                            <h4 class="mb-0 fw-bold">{{ occupancy_rate }}%</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <span class="text-muted small d-block mb-1">Total Capacity</span>
+                                <h4 class="mb-0 fw-bold">{{ total_beds }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3" style="background: rgba(16, 185, 129, 0.1);">
+                                <span class="text-success small d-block mb-1">Available Beds</span>
+                                <h4 class="mb-0 fw-bold text-success">{{ available_beds }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3" style="background: rgba(239, 68, 68, 0.1);">
+                                <span class="text-danger small d-block mb-1">Occupied Beds</span>
+                                <h4 class="mb-0 fw-bold text-danger">{{ occupied_beds }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <span class="text-muted small d-block mb-1">Total Admissions</span>
+                                <h4 class="mb-0 fw-bold">{{ total_patients }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <div class="progress" style="height: 10px; border-radius: 5px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ occupancy_rate }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions / Mini Summary -->
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-bolt me-2 text-warning"></i> Quick Summary</span>
+            </div>
+            <div class="list-group list-group-flush gap-2">
+                <div class="d-flex align-items-center p-3 rounded-3 bg-light">
+                    <div class="icon-box me-3" style="color: var(--primary);"><i class="fas fa-user-doctor fa-lg"></i></div>
+                    <div>
+                        <div class="fw-bold">{{ total_doctors }}</div>
+                        <div class="text-muted small">Specialized Doctors</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center p-3 rounded-3 bg-light">
+                    <div class="icon-box me-3" style="color: var(--danger);"><i class="fas fa-door-open fa-lg"></i></div>
+                    <div>
+                        <div class="fw-bold">{{ discharged_count }}</div>
+                        <div class="text-muted small">Discharged Today</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center p-3 rounded-3 bg-light">
+                    <div class="icon-box me-3" style="color: var(--secondary);"><i class="fas fa-skull-crossbones fa-lg"></i></div>
+                    <div>
+                        <div class="fw-bold">{{ deceased_count }}</div>
+                        <div class="text-muted small">Deaths (Total)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'add_patient' %}" class="btn btn-primary w-100 justify-content-center">
+                    <i class="fas fa-plus"></i> Register New Patient
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Collections / Admissions -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100 p-0 overflow-hidden">
+            <div class="p-4 d-flex justify-content-between align-items-center border-bottom">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-clock-rotate-left me-2 text-primary"></i> Recent Admissions</h5>
+                <a href="{% url 'patient_list' %}" class="btn btn-soft btn-sm">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Patient Details</th>
+                            <th>Stay Info</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if recent_patients %}
+                            {% for patient in recent_patients %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm me-3" style="width: 38px; height: 38px; border-radius: 8px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary);">
+                                            {{ patient.name|slice:":1"|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">{{ patient.name }}</div>
+                                            <div class="text-muted small">Adm: {{ patient.admission_date|date:"d M, Y" }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="small fw-semibold">Bed: {{ patient.bed }}</div>
+                                    <div class="text-muted small">Dr. {{ patient.doctor|default:"Unassigned" }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ patient.get_status_display_badge|default:'info' }}">
+                                        {{ patient.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'patient_detail' patient.id %}" class="btn btn-soft btn-sm px-3">
+                                        Update
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="text-muted opacity-50 mb-2"><i class="fas fa-folder-open fa-3x"></i></div>
+                                    <p class="text-muted">No recent patients found.</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance / Doctors List -->
+    <div class="col-lg-4">
+        <div class="card h-100 p-0 overflow-hidden">
+            <div class="p-4 border-bottom">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-user-md me-2 text-primary"></i> On-Duty Specialists</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% if top_doctors %}
+                    {% for doctor in top_doctors %}
+                    <div class="list-group-item p-4 border-0 border-bottom border-light">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="rounded-circle bg-primary-light p-2" style="background: var(--primary-light);">
+                                <i class="fas fa-stethoscope text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">{{ doctor.name }}</div>
+                                <div class="text-muted small">{{ doctor.specialization }}</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-light text-primary border">{{ doctor.patient_count }} Pat.</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="p-5 text-center text-muted">
+                        <i class="fas fa-user-slash fa-2x mb-3 opacity-25"></i>
+                        <p>No doctors assigned.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

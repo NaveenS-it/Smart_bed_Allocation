@@ -1,0 +1,151 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}System Overview | HMS Premium{% endblock %}
+{% block page_title %}System Information{% endblock %}
+
+{% block content %}
+<!-- High-Level Stats -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 text-center h-100">
+            <div class="mx-auto mb-3 text-primary bg-primary-light p-3 rounded-circle" style="width: 60px; height: 60px; background: var(--primary-light);">
+                <i class="fas fa-users-medical fa-xl"></i>
+            </div>
+            <h5 class="text-muted small fw-bold text-uppercase mb-2">Total Patients</h5>
+            <h2 class="fw-bold mb-0Counter">{{ total_patients }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 text-center h-100">
+            <div class="mx-auto mb-3 text-success bg-success-light p-3 rounded-circle" style="width: 60px; height: 60px; background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                <i class="fas fa-user-doctor fa-xl"></i>
+            </div>
+            <h5 class="text-muted small fw-bold text-uppercase mb-2">Internal Staff</h5>
+            <h2 class="fw-bold mb-0Counter">{{ total_doctors }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 text-center h-100">
+            <div class="mx-auto mb-3 text-warning bg-warning-light p-3 rounded-circle" style="width: 60px; height: 60px; background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                <i class="fas fa-bed fa-xl"></i>
+            </div>
+            <h5 class="text-muted small fw-bold text-uppercase mb-2">Capacity</h5>
+            <h2 class="fw-bold mb-0Counter">{{ total_beds }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 text-center h-100">
+            <div class="mx-auto mb-3 text-danger bg-danger-light p-3 rounded-circle" style="width: 60px; height: 60px; background: rgba(239, 68, 68, 0.1); color: var(--danger);">
+                <i class="fas fa-hospital-user fa-xl"></i>
+            </div>
+            <h5 class="text-muted small fw-bold text-uppercase mb-2">Active Admissions</h5>
+            <h2 class="fw-bold mb-0Counter">{{ active_patients }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Capabilities & Features -->
+    <div class="col-lg-7">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-title border-bottom pb-3 mb-4">
+                <span><i class="fas fa-microchip me-2 text-primary"></i> Platform Capabilities</span>
+            </div>
+            <div class="row g-3">
+                {% with features="Patient Lifecycle|Doctor Rounds|Ward Capacity|Electronic Health Records|Advanced Search|Role Based access|Family Contact Management|Status Monitoring" %}
+                {% for feature in features.split "|" %}
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 rounded-3 bg-light border border-light">
+                        <div class="me-3 p-2 bg-white rounded-circle shadow-sm">
+                            <i class="fas fa-check text-success small"></i>
+                        </div>
+                        <span class="small fw-semibold text-muted">{{ feature }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+
+    <!-- System Specs -->
+    <div class="col-lg-5">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-title border-bottom pb-3 mb-4">
+                <span><i class="fas fa-server me-2 text-primary"></i> Technical Specification</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-borderless align-middle mb-0">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted small fw-bold text-uppercase py-3">Core Engine</td>
+                            <td class="text-end py-3"><span class="badge bg-light text-primary border px-3">Django 3.1+</span></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted small fw-bold text-uppercase py-3">Persistence Layer</td>
+                            <td class="text-end py-3"><span class="badge bg-light text-primary border px-3">SQLite / MySQL</span></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted small fw-bold text-uppercase py-3">Responsive Layer</td>
+                            <td class="text-end py-3"><span class="badge bg-light text-primary border px-3">Bootstrap 5.3</span></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted small fw-bold text-uppercase py-3">Environment</td>
+                            <td class="text-end py-3"><span class="badge bg-soft-success text-success px-3">Development</span></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted small fw-bold text-uppercase py-3">System Build</td>
+                            <td class="text-end py-3 text-muted fw-bold small">v1.2.0-STABLE</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- About HMS Premium -->
+    <div class="col-12 mt-4">
+        <div class="p-4 p-md-5 rounded-4 border-0 shadow-lg text-white" style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); position: relative; overflow: hidden;">
+            <div style="position: absolute; right: -50px; bottom: -50px; opacity: 0.05;">
+                <i class="fas fa-hospital fa-10x"></i>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-lg-8" style="position: relative; z-index: 2;">
+                    <h3 class="fw-bold mb-3">About HMS Premium Platform</h3>
+                    <p class="opacity-75 lead mb-4">
+                        HMS Premium is an enterprise-grade hospital management solution designed to bridge the gap between healthcare delivery and technological efficiency. 
+                        By centralizing patient records and hospital resources, we empower institutions to provide better care with reduced administrative overhead.
+                    </p>
+                    <div class="d-flex flex-wrap gap-4 mt-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-shield-halved text-primary"></i>
+                            <span class="small opacity-75">Secure Data Encryption</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-cloud text-info"></i>
+                            <span class="small opacity-75">Cloud Architecture Ready</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fas fa-bolt text-warning"></i>
+                            <span class="small opacity-75">Low Latency Operations</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-none d-lg-block">
+                    <div class="p-4 bg-white bg-opacity-10 rounded-4 border border-white border-opacity-10 text-center">
+                        <div class="h1 fw-bold mb-0">1.0s</div>
+                        <div class="small opacity-50 uppercase">Average Response Time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-soft-success {
+        background-color: rgba(16, 185, 129, 0.1);
+    }
+</style>
+{% endblock %}
